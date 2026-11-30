@@ -23,6 +23,16 @@ common rts-options
     -threaded
     -with-rtsopts=-N
 
+library
+  import:
+    extensions,
+    ghc-options
+
+  build-depends: base ^>=4.22.0.0
+  hs-source-dirs: src
+  exposed-modules:
+    Main
+
 test-suite todo-haskell-test
   import: extensions
   import: ghc-options
