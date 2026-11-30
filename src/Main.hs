@@ -30,7 +30,7 @@ parseId str = case readMaybe str :: Maybe Int of
 checkCommand :: (String, String) -> Either String Command
 checkCommand (cmd, arg)
   | cmd == "list" = if null arg then Right (List) else Left "listに引数は不要です"
-  | cmd == "add" = Right (Add arg)
+  | cmd == "add" = if not $ null arg then Right (Add arg) else Left "todoタスクのタイトルを入力してください"
   | cmd == "delete" = do
       num <- parseId arg
       Right (Delete num)
@@ -41,4 +41,6 @@ checkCommand (cmd, arg)
   | otherwise = Left "失敗しました"
 
 main :: IO ()
-main = putStrLn "todo-list"
+main = do
+  input <- getLine
+  print $ checkCommand $ parseCommand input
