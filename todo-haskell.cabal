@@ -1,0 +1,34 @@
+cabal-version: 3.0
+name: todo-haskell
+version: 0.1.0.0
+license: BSD-3-Clause
+license-file: LICENSE
+build-type: Simple
+extra-doc-files:
+  CHANGELOG.md
+  README.md
+
+common extensions
+  default-language: GHC2024
+
+common ghc-options
+  ghc-options:
+    -Wall
+    -Widentities
+    -Wno-type-defaults
+
+common rts-options
+  ghc-options:
+    -rtsopts
+    -threaded
+    -with-rtsopts=-N
+
+test-suite todo-haskell-test
+  import: extensions
+  import: ghc-options
+  import: rts-options
+  default-language: GHC2024
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Main.hs
+  build-depends: base ^>=4.22.0.0
