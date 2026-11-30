@@ -28,7 +28,10 @@ library
     extensions,
     ghc-options
 
-  build-depends: base ^>=4.22.0.0
+  build-depends:
+    base ^>=4.22.0.0,
+    extra,
+
   hs-source-dirs: src
   exposed-modules:
     Main
