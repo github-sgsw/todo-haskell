@@ -29,19 +29,40 @@ library
     ghc-options
 
   build-depends:
+    aeson,
     base ^>=4.22.0.0,
+    bytestring,
     extra,
 
   hs-source-dirs: src
   exposed-modules:
-    Main
+    Commands
+    Task
+
+executable todo-haskell
+  import:
+    extensions,
+    ghc-options,
+    rts-options
+
+  hs-source-dirs: src
+  main-is: Main.hs
+  build-depends:
+    aeson,
+    base ^>=4.22.0.0,
+    bytestring,
+    extra,
+    todo-haskell,
 
 test-suite todo-haskell-test
-  import: extensions
-  import: ghc-options
-  import: rts-options
-  default-language: GHC2024
+  import:
+    extensions,
+    ghc-options,
+    rts-options
+
   type: exitcode-stdio-1.0
   hs-source-dirs: test
   main-is: Main.hs
-  build-depends: base ^>=4.22.0.0
+  build-depends:
+    base ^>=4.22.0.0,
+    todo-haskell,
