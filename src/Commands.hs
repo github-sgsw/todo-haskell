@@ -26,3 +26,6 @@ checkCommand (cmd, arg)
   | cmd == "done" = Done <$> parseId (trim arg)
   | cmd == "exit" = Right Exit
   | otherwise = Left "失敗しました"
+
+command :: Command -> [Task] -> String
+command List tasks = heading ++ body tasks

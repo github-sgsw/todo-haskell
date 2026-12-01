@@ -1,5 +1,4 @@
-{-# LANGUAGE DeriveGeneric #-}
-{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE MultilineStrings #-}
 
 module Task where
 
@@ -20,3 +19,23 @@ instance FromJSON TaskId
 
 instance ToJSON Task
 instance FromJSON Task
+
+-- | todoリストの見出しを生成
+heading :: String
+heading =
+  """
+  task id | title | done
+  -------------------
+
+  """
+
+-- | タスク一覧を文字列に変換
+body :: [Task] -> String
+body tasks = unlines $ map formatTask tasks
+
+-- | タスクをコンソールに表示する際のフォーマット
+formatTask :: Task -> String
+formatTask (Task (TaskId tid) title done) =
+  show tid ++ " | " ++ title ++ " | " ++ mark
+  where
+    mark = if done then "✔" else "  "
