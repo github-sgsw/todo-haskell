@@ -1,9 +1,7 @@
 module Main where
 
-import Commands
 import Data.Aeson
 import qualified Data.ByteString.Lazy as BL
-import GHC.Generics
 import Task
 
 loadTasks :: FilePath -> IO (Either String [Task])
