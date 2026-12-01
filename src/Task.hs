@@ -16,9 +16,7 @@ data Task = Task {
   deriving (Eq, Generic, Show)
 
 instance ToJSON TaskId
-
 instance FromJSON TaskId
 
 instance ToJSON Task
-
 instance FromJSON Task

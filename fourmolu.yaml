@@ -13,4 +13,3 @@ single-deriving-parens: never
 sort-constraints: true
 sort-derived-classes: true
 sort-deriving-clauses: true
-respectful: false
