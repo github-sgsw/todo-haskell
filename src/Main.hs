@@ -8,15 +8,29 @@ import Task
 loadTasks :: IO (Either String [Task])
 loadTasks = eitherDecode <$> BL.readFile "assets/todo.json"
 
-main :: IO ()
-main = do
-  print "haskell todo list"
-  print "enter command"
+saveTasks :: [Task] -> IO ()
+saveTasks = BL.writeFile "assets/todo.json" . encode
+
+loop :: [Task] -> IO ()
+loop tasks = do
+  putStr "enter command -> "
   input <- getLine
   case checkCommand . parseCommand $ input of
-    Left message -> putStrLn message
-    Right cmd -> do
-      loaded <- loadTasks
-      case loaded of
-        Left _ -> putStrLn "jsonファイルの読み込みに失敗しました"
-        Right tasks -> putStrLn $ command cmd tasks
+    Left message -> do
+      putStrLn message
+      loop tasks
+    Right cmd ->
+      case runCommand cmd tasks of
+        Quit -> putStrLn "終了します"
+        CommandResult newTasks message -> do
+          putStrLn message
+          if newTasks /= tasks then saveTasks newTasks else pure ()
+          loop newTasks
+
+main :: IO ()
+main = do
+  putStrLn "Haskell ToDo Tools"
+  loaded <- loadTasks
+  case loaded of
+    Left _ -> putStrLn "jsonファイルの読み込みに失敗しました"
+    Right tasks -> loop tasks

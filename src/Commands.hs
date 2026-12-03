@@ -5,7 +5,11 @@ import Data.List.Extra
 import Task
 import Text.Read (readMaybe)
 
+-- | コマンドの定義
 data Command = List | Add String | Delete TaskId | Done TaskId | Exit deriving (Eq, Show)
+
+-- | コマンドの実行結果
+data CommandResult = CommandResult [Task] String | Quit deriving (Eq, Show)
 
 -- | 文字列をコマンドと引数のタプルにパース
 parseCommand :: String -> (String, String)
@@ -24,8 +28,11 @@ checkCommand (cmd, arg)
   | cmd == "add" = if not . null $ arg then Right . Add $ trim arg else Left "todoタスクのタイトルを入力してください"
   | cmd == "delete" = Delete <$> parseId (trim arg)
   | cmd == "done" = Done <$> parseId (trim arg)
-  | cmd == "exit" = Right Exit
+  | cmd == "exit" = if null arg then Right Exit else Left "exitに引数は不要です"
   | otherwise = Left "失敗しました"
 
-command :: Command -> [Task] -> String
-command List tasks = heading ++ body tasks
+runCommand :: Command -> [Task] -> CommandResult
+-- ToDoリスト内のタスクを表示
+runCommand List tasks = CommandResult tasks (heading ++ body tasks)
+-- ToDoリストアプリケーションの再帰終了用
+runCommand Exit _ = Quit
