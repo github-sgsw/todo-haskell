@@ -1,6 +1,5 @@
 module Commands where
 
-import Data.Char
 import Data.List.Extra
 import Numeric.Natural
 import Task
@@ -16,7 +15,7 @@ data CommandResult = CommandResult [Task] String | Quit deriving (Eq, Show)
 parseCommand :: String -> (String, String)
 parseCommand = word1
 
--- | 引数が数字かどうかをチェックしてTaskIdを生成
+-- | 引数が正数かどうかをチェックしてTaskIdを生成
 parseId :: String -> Either String TaskId
 parseId str = case readMaybe str :: Maybe Natural of
   Just n -> Right . TaskId $ n
@@ -35,5 +34,8 @@ checkCommand (cmd, arg)
 runCommand :: Command -> [Task] -> CommandResult
 -- ToDoリスト内のタスクを表示
 runCommand List tasks = CommandResult tasks (heading ++ body tasks)
+runCommand (Add title) tasks = undefined
+runCommand (Delete tid) tasks = undefined
+runCommand (Done tid) tasks = undefined
 -- ToDoリストアプリケーションの再帰終了用
 runCommand Exit _ = Quit
