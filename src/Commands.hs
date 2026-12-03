@@ -2,6 +2,7 @@ module Commands where
 
 import Data.Char
 import Data.List.Extra
+import Numeric.Natural
 import Task
 import Text.Read (readMaybe)
 
@@ -17,7 +18,7 @@ parseCommand = word1
 
 -- | 引数が数字かどうかをチェックしてTaskIdを生成
 parseId :: String -> Either String TaskId
-parseId str = case readMaybe str :: Maybe Int of
+parseId str = case readMaybe str :: Maybe Natural of
   Just n -> Right . TaskId $ n
   Nothing -> Left "引数には正数を指定してください"
 

@@ -4,8 +4,9 @@ module Task where
 
 import Data.Aeson (FromJSON, ToJSON)
 import GHC.Generics (Generic)
+import Numeric.Natural
 
-newtype TaskId = TaskId Int deriving (Eq, Generic, Show)
+newtype TaskId = TaskId Natural deriving (Eq, Generic, Show)
 
 data Task = Task {
   taskId :: TaskId,
