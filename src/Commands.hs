@@ -13,13 +13,13 @@ data CommandResult = CommandResult [Task] String | Quit deriving (Eq, Show)
 
 -- | 文字列をコマンドと引数のタプルにパース
 parseCommand :: String -> (String, String)
-parseCommand = break isSpace . trim
+parseCommand = word1
 
 -- | 引数が数字かどうかをチェックしてTaskIdを生成
 parseId :: String -> Either String TaskId
 parseId str = case readMaybe str :: Maybe Int of
   Just n -> Right . TaskId $ n
-  Nothing -> Left "引数には数字を指定してください"
+  Nothing -> Left "引数には正数を指定してください"
 
 -- | パース済みの入力からCommandを生成
 checkCommand :: (String, String) -> Either String Command
