@@ -65,4 +65,6 @@ test-suite todo-haskell-test
   main-is: Main.hs
   build-depends:
     base ^>=4.22.0.0,
+    tasty,
+    tasty-hunit,
     todo-haskell,
