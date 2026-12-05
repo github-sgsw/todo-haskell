@@ -33,6 +33,7 @@ library
     base ^>=4.22.0.0,
     bytestring,
     extra,
+    mtl,
 
   hs-source-dirs: src
   exposed-modules:
@@ -53,6 +54,7 @@ executable todo-haskell
     base ^>=4.22.0.0,
     bytestring,
     extra,
+    mtl,
     todo-haskell,
 
 test-suite todo-haskell-test
@@ -66,6 +68,7 @@ test-suite todo-haskell-test
   main-is: Main.hs
   build-depends:
     base ^>=4.22.0.0,
+    mtl,
     tasty,
     tasty-hunit,
     todo-haskell,
