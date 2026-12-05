@@ -3,6 +3,8 @@ module Main where
 import Commands
 import Data.Aeson
 import qualified Data.ByteString.Lazy as BL
+import Parse
+import System.IO
 import Task
 
 loadTasks :: IO (Either String [Task])
@@ -14,10 +16,11 @@ saveTasks = BL.writeFile "assets/todo.json" . encode
 loop :: [Task] -> IO ()
 loop tasks = do
   putStr "enter command -> "
+  hFlush stdout
   input <- getLine
   case checkCommand . parseCommand $ input of
     Left message -> do
-      putStrLn message
+      putStrLn $ formatParseError message
       loop tasks
     Right cmd ->
       case runCommand cmd tasks of

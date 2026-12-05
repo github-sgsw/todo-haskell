@@ -37,6 +37,7 @@ library
   hs-source-dirs: src
   exposed-modules:
     Commands
+    Parse
     Task
 
 executable todo-haskell
