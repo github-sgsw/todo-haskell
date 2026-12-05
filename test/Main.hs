@@ -14,6 +14,12 @@ sampleTasks =
 deletedTasks :: [Task]
 deletedTasks = [Task (TaskId 1) "買い物" False]
 
+doneTasks :: [Task]
+doneTasks =
+  [ Task (TaskId 1) "買い物" True,
+    Task (TaskId 2) "ツーリング" True
+  ]
+
 main :: IO ()
 main = defaultMain tests
 
@@ -25,7 +31,8 @@ tests =
       commandTests,
       listCommandTests,
       addCommandTests,
-      deleteCommandTests
+      deleteCommandTests,
+      doneCommandTests
     ]
 
 parseTests :: TestTree
@@ -79,4 +86,14 @@ deleteCommandTests =
     [ testCase "指定したタスクIDを持つタスクを削除" $ runCommand (Delete $ TaskId 2) sampleTasks @?= CommandResult deletedTasks "delete task: TaskId 2",
       testCase "存在しないタスクIDの場合、何も削除しない" $ runCommand (Delete $ TaskId 3) sampleTasks @?= CommandResult sampleTasks "delete task: TaskId 3",
       testCase "タスクが無い場合、何もしない" $ runCommand (Delete $ TaskId 3) [] @?= CommandResult [] "delete task: TaskId 3"
+    ]
+
+doneCommandTests :: TestTree
+doneCommandTests =
+  testGroup
+    "Done"
+    [ testCase "指定したタスクIDを持つタスクを完了" $ runCommand (Done $ TaskId 1) sampleTasks @?= CommandResult doneTasks "done task: TaskId 1",
+      testCase "既に完了のタスクに対して実行しても状態が変更されない" $ runCommand (Done $ TaskId 2) sampleTasks @?= CommandResult sampleTasks "done task: TaskId 2",
+      testCase "存在しないタスクIDの場合、何もしない" $ runCommand (Done $ TaskId 3) sampleTasks @?= CommandResult sampleTasks "done task: TaskId 3",
+      testCase "タスクが無い場合、何もしない" $ runCommand (Done $ TaskId 3) [] @?= CommandResult [] "done task: TaskId 3"
     ]
