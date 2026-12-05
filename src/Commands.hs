@@ -37,6 +37,7 @@ runCommand List tasks = CommandResult tasks (heading ++ body tasks)
 runCommand (Add title) tasks = CommandResult (tasks ++ [generateTask (generateTaskId tasks) title]) ("add task: " ++ title)
 -- タスクリストから指定したIDを持つタスクを削除
 runCommand (Delete tid) tasks = CommandResult (filter (\task -> taskId task /= tid) tasks) ("delete task: " ++ show tid)
-runCommand (Done tid) tasks = undefined
+-- タスクリストから指定したIDを持つタスクを完了状態に変更
+runCommand (Done tid) tasks = CommandResult (map (\task -> if taskId task == tid then task {taskDone = True} else task) tasks) ("done task: " ++ show tid)
 -- ToDoリストアプリケーションの再帰終了用
 runCommand Exit _ = Quit
