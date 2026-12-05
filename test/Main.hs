@@ -1,6 +1,7 @@
 module Main where
 
 import Commands
+import Parse
 import Task
 import Test.Tasty
 import Test.Tasty.HUnit
@@ -42,9 +43,9 @@ parseTests =
     [ testCase "空白ありのコマンドを分割" $ parseCommand "add shopping" @?= ("add", "shopping"),
       testCase "空白なしのコマンドを分割" $ parseCommand "list" @?= ("list", ""),
       testCase "数字文字列を TaskId に変換" $ parseId "42" @?= Right (TaskId 42),
-      testCase "負数はエラー" $ parseId "-2" @?= Left "引数には正数を指定してください",
-      testCase "数字以外はエラー" $ parseId "abc" @?= Left "引数には正数を指定してください",
-      testCase "空白文字はエラー" $ parseId "" @?= Left "引数には正数を指定してください"
+      testCase "負数はエラー" $ parseId "-2" @?= Left (InvalidTaskId "-2"),
+      testCase "数字以外はエラー" $ parseId "abc" @?= Left (InvalidTaskId "abc"),
+      testCase "空白文字はエラー" $ parseId "" @?= Left (InvalidTaskId "")
     ]
 
 commandTests :: TestTree
@@ -52,22 +53,23 @@ commandTests =
   testGroup
     "checkCommand"
     [ testCase "list コマンド 成功" $ checkCommand ("list", "") @?= Right List,
-      testCase "list コマンド 失敗" $ checkCommand ("list", "arg") @?= Left "listに引数は不要です",
+      testCase "list コマンド 失敗" $ checkCommand ("list", "arg") @?= Left (UnexpectedArg "list"),
       testCase "add コマンド 成功" $ checkCommand ("add", "todo title") @?= Right (Add "todo title"),
-      testCase "add コマンド 失敗" $ checkCommand ("add", "") @?= Left "todoタスクのタイトルを入力してください",
+      testCase "add コマンド 失敗" $ checkCommand ("add", "") @?= Left EmptyTitle,
       testCase "delete コマンド 成功" $ checkCommand ("delete", "1") @?= Right (Delete $ TaskId 1),
-      testCase "delete コマンド 失敗" $ checkCommand ("delete", "") @?= Left "引数には正数を指定してください",
+      testCase "delete コマンド 失敗" $ checkCommand ("delete", "") @?= Left (InvalidTaskId ""),
       testCase "done コマンド 成功" $ checkCommand ("done", "2") @?= Right (Done $ TaskId 2),
-      testCase "done コマンド 失敗" $ checkCommand ("done", "") @?= Left "引数には正数を指定してください",
+      testCase "done コマンド 失敗" $ checkCommand ("done", "") @?= Left (InvalidTaskId ""),
       testCase "exit コマンド 成功" $ checkCommand ("exit", "") @?= Right Exit,
-      testCase "exit コマンド 失敗" $ checkCommand ("exit", "arg") @?= Left "exitに引数は不要です"
+      testCase "exit コマンド 失敗" $ checkCommand ("exit", "arg") @?= Left (UnexpectedArg "exit"),
+      testCase "未知のコマンド 失敗" $ checkCommand ("unknown", "") @?= Left (UnknownCommand "unknown")
     ]
+
 listCommandTests :: TestTree
 listCommandTests =
   testGroup
     "List"
-    [ testCase "タスク一覧の文字列を返却" $
-        runCommand List sampleTasks @?= CommandResult sampleTasks (heading ++ "1 | 買い物 |   \n2 | ツーリング | ✔\n"),
+    [ testCase "タスク一覧の文字列を返却" $ runCommand List sampleTasks @?= CommandResult sampleTasks (heading ++ "1 | 買い物 |   \n2 | ツーリング | ✔\n"),
       testCase "タスクが無い場合、見出しのみを表示" $ runCommand List [] @?= CommandResult [] heading
     ]
 
