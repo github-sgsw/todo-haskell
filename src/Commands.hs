@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedRecordDot #-}
+
 module Commands where
 
 import Control.Monad.State
@@ -37,18 +39,18 @@ checkCommand (cmd, arg) = case cmd of
 runCommand :: Command -> State TodoState CommandResult
 runCommand List = do
   st <- get
-  let tasks = todoTasks st
+  let tasks = st.todoTasks
   pure $ CommandResult (heading ++ body tasks)
 runCommand (Add title) = do
   st <- get
-  let tid = TaskId (nextTaskId st)
+  let tid = TaskId (st.nextTaskId)
       newTask = generateTask tid title
-  put st {todoTasks = todoTasks st ++ [newTask], nextTaskId = nextTaskId st + 1}
+  put st {todoTasks = st.todoTasks ++ [newTask], nextTaskId = st.nextTaskId + 1}
   pure $ CommandResult ("add task: " ++ title)
 runCommand (Delete tid) = do
-  modify (\st -> st {todoTasks = filter (\t -> taskId t /= tid) (todoTasks st)})
+  modify (\st -> st {todoTasks = filter (\t -> t.taskId /= tid) (st.todoTasks)})
   pure $ CommandResult ("delete task: " ++ show tid)
 runCommand (Done tid) = do
-  modify (\st -> st {todoTasks = map (\t -> if taskId t == tid then t {taskDone = True} else t) (todoTasks st)})
+  modify (\st -> st {todoTasks = map (\t -> if t.taskId == tid then t {taskDone = True} else t) (st.todoTasks)})
   pure $ CommandResult ("done task: " ++ show tid)
 runCommand Exit = pure Quit

@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedRecordDot #-}
+
 module Main where
 
 import Commands
@@ -29,7 +31,7 @@ loop st = do
            Quit -> putStrLn "終了します"
            CommandResult message -> do
              putStrLn message
-             if todoTasks nextSt /= todoTasks st then saveTasks (todoTasks nextSt) else pure ()
+             if nextSt.todoTasks /= st.todoTasks then saveTasks (nextSt.todoTasks) else pure ()
              loop nextSt
 
 main :: IO ()
