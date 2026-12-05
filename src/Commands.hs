@@ -35,7 +35,8 @@ runCommand :: Command -> [Task] -> CommandResult
 -- ToDoリスト内のタスクを表示
 runCommand List tasks = CommandResult tasks (heading ++ body tasks)
 runCommand (Add title) tasks = CommandResult (tasks ++ [generateTask (generateTaskId tasks) title]) ("add task: " ++ title)
-runCommand (Delete tid) tasks = undefined
+-- タスクリストから指定したIDを持つタスクを削除
+runCommand (Delete tid) tasks = CommandResult (filter (\task -> taskId task /= tid) tasks) ("delete task: " ++ show tid)
 runCommand (Done tid) tasks = undefined
 -- ToDoリストアプリケーションの再帰終了用
 runCommand Exit _ = Quit
