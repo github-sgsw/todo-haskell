@@ -27,7 +27,7 @@ heading =
 
 -- | タスク一覧を文字列に変換
 body :: [Task] -> String
-body tasks = unlines $ map formatTask tasks
+body = unlines . map formatTask
 
 -- | タスクをコンソールに表示する際のフォーマット
 formatTask :: Task -> String
