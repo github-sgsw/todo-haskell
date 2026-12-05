@@ -11,6 +11,9 @@ sampleTasks =
     Task (TaskId 2) "ツーリング" True
   ]
 
+deletedTasks :: [Task]
+deletedTasks = [Task (TaskId 1) "買い物" False]
+
 main :: IO ()
 main = defaultMain tests
 
@@ -21,7 +24,8 @@ tests =
     [ parseTests,
       commandTests,
       listCommandTests,
-      addCommandTests
+      addCommandTests,
+      deleteCommandTests
     ]
 
 parseTests :: TestTree
@@ -64,8 +68,15 @@ addCommandTests :: TestTree
 addCommandTests =
   testGroup
     "Add"
-    [ testCase "新しいタスクが末尾に追加され最大ID+1" $
-        runCommand (Add "散歩") sampleTasks @?= CommandResult (sampleTasks ++ [Task (TaskId 3) "散歩" False]) "add task: 散歩",
-      testCase "タスクが無い場合、追加するとIDは1" $
-        runCommand (Add "task init") [] @?= CommandResult [Task (TaskId 1) "task init" False] "add task: task init"
+    [ testCase "新しいタスクが末尾に追加され最大ID+1" $ runCommand (Add "散歩") sampleTasks @?= CommandResult (sampleTasks ++ [Task (TaskId 3) "散歩" False]) "add task: 散歩",
+      testCase "タスクが無い場合、追加するとIDは1" $ runCommand (Add "task init") [] @?= CommandResult [Task (TaskId 1) "task init" False] "add task: task init"
+    ]
+
+deleteCommandTests :: TestTree
+deleteCommandTests =
+  testGroup
+    "Delete"
+    [ testCase "指定したタスクIDを持つタスクを削除" $ runCommand (Delete $ TaskId 2) sampleTasks @?= CommandResult deletedTasks "delete task: TaskId 2",
+      testCase "存在しないタスクIDの場合、何も削除しない" $ runCommand (Delete $ TaskId 3) sampleTasks @?= CommandResult sampleTasks "delete task: TaskId 3",
+      testCase "タスクが無い場合、何もしない" $ runCommand (Delete $ TaskId 3) [] @?= CommandResult [] "delete task: TaskId 3"
     ]
