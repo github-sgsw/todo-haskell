@@ -2,18 +2,13 @@
 
 module Task where
 
-import Data.Aeson (FromJSON, ToJSON)
-import GHC.Generics (Generic)
+import Data.Aeson
+import GHC.Generics
 import Numeric.Natural
 
 newtype TaskId = TaskId Natural deriving (Eq, Generic, Show)
 
-data Task = Task {
-  taskId :: TaskId,
-  taskTitle :: String,
-  taskDone :: Bool
-}
-  deriving (Eq, Generic, Show)
+data Task = Task {taskId :: TaskId, taskTitle :: String, taskDone :: Bool} deriving (Eq, Generic, Show)
 
 instance ToJSON TaskId
 instance FromJSON TaskId
@@ -37,9 +32,8 @@ body tasks = unlines $ map formatTask tasks
 -- | タスクをコンソールに表示する際のフォーマット
 formatTask :: Task -> String
 formatTask (Task (TaskId tid) title done) =
-  show tid ++ " | " ++ title ++ " | " ++ mark
-  where
-    mark = if done then "✔" else "  "
+  let mark = if done then "✔" else "  "
+  in show tid ++ " | " ++ title ++ " | " ++ mark
 
 -- | タスクidを生成
 generateTaskId :: [Task] -> TaskId
