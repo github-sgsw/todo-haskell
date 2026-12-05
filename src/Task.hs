@@ -35,11 +35,6 @@ formatTask (Task (TaskId tid) title done) =
   let mark = if done then "✔" else "  "
   in show tid ++ " | " ++ title ++ " | " ++ mark
 
--- | タスクidを生成
-generateTaskId :: [Task] -> TaskId
-generateTaskId [] = TaskId 1
-generateTaskId ts = TaskId $ maximum [tid | Task (TaskId tid) _ _ <- ts] + 1
-
 -- | タスクを生成
 generateTask :: TaskId -> String -> Task
 generateTask tid title = Task tid title False

@@ -1,6 +1,7 @@
 module Main where
 
 import Commands
+import Control.Monad.State
 import Parse
 import Task
 import Test.Tasty
@@ -69,33 +70,33 @@ listCommandTests :: TestTree
 listCommandTests =
   testGroup
     "List"
-    [ testCase "タスク一覧の文字列を返却" $ runCommand List sampleTasks @?= CommandResult sampleTasks (heading ++ "1 | 買い物 |   \n2 | ツーリング | ✔\n"),
-      testCase "タスクが無い場合、見出しのみを表示" $ runCommand List [] @?= CommandResult [] heading
+    [ testCase "タスク一覧の文字列を返却し状態は変わらない" $ runState (runCommand List) (initialTodoState sampleTasks) @?= (CommandResult (heading ++ "1 | 買い物 |   \n2 | ツーリング | ✔\n"), initialTodoState sampleTasks),
+      testCase "タスクが無い場合、見出しのみを表示" $ runState (runCommand List) (initialTodoState []) @?= (CommandResult heading, initialTodoState [])
     ]
 
 addCommandTests :: TestTree
 addCommandTests =
   testGroup
     "Add"
-    [ testCase "新しいタスクが末尾に追加され最大ID+1" $ runCommand (Add "散歩") sampleTasks @?= CommandResult (sampleTasks ++ [Task (TaskId 3) "散歩" False]) "add task: 散歩",
-      testCase "タスクが無い場合、追加するとIDは1" $ runCommand (Add "task init") [] @?= CommandResult [Task (TaskId 1) "task init" False] "add task: task init"
+    [ testCase "新しいタスクが末尾に追加され最大ID+1かつnextTaskIdが進む" $ runState (runCommand $ Add "散歩") (initialTodoState sampleTasks) @?= (CommandResult "add task: 散歩", TodoState (sampleTasks ++ [Task (TaskId 3) "散歩" False]) 4),
+      testCase "タスクが無い場合、追加するとIDは1になりnextTaskIdは2になる" $ runState (runCommand $ Add "task init") (initialTodoState []) @?= (CommandResult "add task: task init", TodoState [Task (TaskId 1) "task init" False] 2)
     ]
 
 deleteCommandTests :: TestTree
 deleteCommandTests =
   testGroup
     "Delete"
-    [ testCase "指定したタスクIDを持つタスクを削除" $ runCommand (Delete $ TaskId 2) sampleTasks @?= CommandResult deletedTasks "delete task: TaskId 2",
-      testCase "存在しないタスクIDの場合、何も削除しない" $ runCommand (Delete $ TaskId 3) sampleTasks @?= CommandResult sampleTasks "delete task: TaskId 3",
-      testCase "タスクが無い場合、何もしない" $ runCommand (Delete $ TaskId 3) [] @?= CommandResult [] "delete task: TaskId 3"
+    [ testCase "指定したタスクIDを持つタスクを削除" $ runState (runCommand $ Delete $ TaskId 2) (initialTodoState sampleTasks) @?= (CommandResult "delete task: TaskId 2", TodoState deletedTasks 3),
+      testCase "存在しないタスクIDの場合、何も削除しない" $ runState (runCommand $ Delete $ TaskId 3) (initialTodoState sampleTasks) @?= (CommandResult "delete task: TaskId 3", initialTodoState sampleTasks),
+      testCase "タスクが無い場合、何もしない" $ runState (runCommand $ Delete $ TaskId 3) (initialTodoState []) @?= (CommandResult "delete task: TaskId 3", initialTodoState [])
     ]
 
 doneCommandTests :: TestTree
 doneCommandTests =
   testGroup
     "Done"
-    [ testCase "指定したタスクIDを持つタスクを完了" $ runCommand (Done $ TaskId 1) sampleTasks @?= CommandResult doneTasks "done task: TaskId 1",
-      testCase "既に完了のタスクに対して実行しても状態が変更されない" $ runCommand (Done $ TaskId 2) sampleTasks @?= CommandResult sampleTasks "done task: TaskId 2",
-      testCase "存在しないタスクIDの場合、何もしない" $ runCommand (Done $ TaskId 3) sampleTasks @?= CommandResult sampleTasks "done task: TaskId 3",
-      testCase "タスクが無い場合、何もしない" $ runCommand (Done $ TaskId 3) [] @?= CommandResult [] "done task: TaskId 3"
+    [ testCase "指定したタスクIDを持つタスクを完了" $ runState (runCommand $ Done $ TaskId 1) (initialTodoState sampleTasks) @?= (CommandResult "done task: TaskId 1", TodoState doneTasks 3),
+      testCase "既に完了のタスクに対して実行しても状態が変更されない" $ runState (runCommand $ Done $ TaskId 2) (initialTodoState sampleTasks) @?= (CommandResult "done task: TaskId 2", initialTodoState sampleTasks),
+      testCase "存在しないタスクIDの場合、何もしない" $ runState (runCommand $ Done $ TaskId 3) (initialTodoState sampleTasks) @?= (CommandResult "done task: TaskId 3", initialTodoState sampleTasks),
+      testCase "タスクが無い場合、何もしない" $ runState (runCommand $ Done $ TaskId 3) (initialTodoState []) @?= (CommandResult "done task: TaskId 3", initialTodoState [])
     ]
