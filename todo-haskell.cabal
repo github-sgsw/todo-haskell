@@ -17,23 +17,10 @@ common ghc-options
     -Widentities
     -Wno-type-defaults
 
-common rts-options
-  ghc-options:
-    -rtsopts
-    -threaded
-    -with-rtsopts=-N
-
 library
   import:
     extensions,
     ghc-options
-
-  build-depends:
-    aeson,
-    base ^>=4.22.0.0,
-    bytestring,
-    extra,
-    mtl,
 
   hs-source-dirs: src
   exposed-modules:
@@ -41,27 +28,30 @@ library
     Parse
     Task
 
+  build-depends:
+    aeson,
+    base ^>=4.22.0.0,
+    extra,
+    mtl,
+
 executable todo-haskell
   import:
     extensions,
-    ghc-options,
-    rts-options
+    ghc-options
 
-  hs-source-dirs: src
+  hs-source-dirs: app
   main-is: Main.hs
   build-depends:
     aeson,
     base ^>=4.22.0.0,
     bytestring,
-    extra,
     mtl,
     todo-haskell,
 
 test-suite todo-haskell-test
   import:
     extensions,
-    ghc-options,
-    rts-options
+    ghc-options
 
   type: exitcode-stdio-1.0
   hs-source-dirs: test
