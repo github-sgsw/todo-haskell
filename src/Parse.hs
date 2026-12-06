@@ -12,10 +12,10 @@ data ParseError = UnknownCommand String | UnexpectedArg String | EmptyTitle | In
 parseCommand :: String -> (String, String)
 parseCommand = word1
 
--- | 引数が正数かどうかをチェックしてTaskIdを生成
+-- | 引数が1以上の正数かどうかをチェックしてTaskIdを生成
 parseId :: String -> Either ParseError TaskId
 parseId str = case readMaybe str :: Maybe Natural of
-  Just n -> Right $ TaskId n
+  Just n | n > 0 -> Right $ TaskId n
   _ -> Left $ InvalidTaskId str
 
 -- | ParseError を表示用メッセージに変換
@@ -23,4 +23,4 @@ formatParseError :: ParseError -> String
 formatParseError (UnknownCommand cmd) = "不明なコマンドです: " ++ cmd
 formatParseError (UnexpectedArg cmd) = cmd ++ " に引数は不要です"
 formatParseError EmptyTitle = "todoタスクのタイトルを入力してください"
-formatParseError (InvalidTaskId str) = "引数には1以上の整数を指定してください: " ++ str
+formatParseError (InvalidTaskId str) = "引数には1以上の正数を指定してください: " ++ str
