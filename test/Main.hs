@@ -87,8 +87,8 @@ deleteCommandTests =
   testGroup
     "Delete"
     [ testCase "指定したタスクIDを持つタスクを削除" $ runState (runCommand $ Delete $ TaskId 2) (initialTodoState sampleTasks) @?= (CommandResult "delete task: TaskId 2", TodoState deletedTasks 3),
-      testCase "存在しないタスクIDの場合、何も削除しない" $ runState (runCommand $ Delete $ TaskId 3) (initialTodoState sampleTasks) @?= (CommandResult "delete task: TaskId 3", initialTodoState sampleTasks),
-      testCase "タスクが無い場合、何もしない" $ runState (runCommand $ Delete $ TaskId 3) (initialTodoState []) @?= (CommandResult "delete task: TaskId 3", initialTodoState [])
+      testCase "存在しないタスクIDの場合、何も削除しない" $ runState (runCommand $ Delete $ TaskId 3) (initialTodoState sampleTasks) @?= (CommandResult "task not found: TaskId 3", initialTodoState sampleTasks),
+      testCase "タスクが無い場合、何もしない" $ runState (runCommand $ Delete $ TaskId 3) (initialTodoState []) @?= (CommandResult "task not found: TaskId 3", initialTodoState [])
     ]
 
 doneCommandTests :: TestTree
@@ -97,6 +97,6 @@ doneCommandTests =
     "Done"
     [ testCase "指定したタスクIDを持つタスクを完了" $ runState (runCommand $ Done $ TaskId 1) (initialTodoState sampleTasks) @?= (CommandResult "done task: TaskId 1", TodoState doneTasks 3),
       testCase "既に完了のタスクに対して実行しても状態が変更されない" $ runState (runCommand $ Done $ TaskId 2) (initialTodoState sampleTasks) @?= (CommandResult "done task: TaskId 2", initialTodoState sampleTasks),
-      testCase "存在しないタスクIDの場合、何もしない" $ runState (runCommand $ Done $ TaskId 3) (initialTodoState sampleTasks) @?= (CommandResult "done task: TaskId 3", initialTodoState sampleTasks),
-      testCase "タスクが無い場合、何もしない" $ runState (runCommand $ Done $ TaskId 3) (initialTodoState []) @?= (CommandResult "done task: TaskId 3", initialTodoState [])
+      testCase "存在しないタスクIDの場合、何もしない" $ runState (runCommand $ Done $ TaskId 3) (initialTodoState sampleTasks) @?= (CommandResult "task not found: TaskId 3", initialTodoState sampleTasks),
+      testCase "タスクが無い場合、何もしない" $ runState (runCommand $ Done $ TaskId 3) (initialTodoState []) @?= (CommandResult "task not found: TaskId 3", initialTodoState [])
     ]

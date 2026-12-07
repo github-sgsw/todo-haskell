@@ -36,6 +36,9 @@ checkCommand (cmd, arg) = case cmd of
   "exit" -> if null arg then Right Exit else Left $ UnexpectedArg cmd
   _ -> Left $ UnknownCommand cmd
 
+existsTask :: TodoState -> TaskId -> Bool
+existsTask st tid = any (\t -> t.taskId == tid) st.todoTasks
+
 runCommand :: Command -> State TodoState CommandResult
 runCommand List = do
   st <- get
@@ -48,9 +51,17 @@ runCommand (Add title) = do
   put st {todoTasks = st.todoTasks ++ [newTask], nextTaskId = st.nextTaskId + 1}
   pure $ CommandResult ("add task: " ++ title)
 runCommand (Delete tid) = do
-  modify (\st -> st {todoTasks = filter (\t -> t.taskId /= tid) (st.todoTasks)})
-  pure $ CommandResult ("delete task: " ++ show tid)
+  st <- get
+  if existsTask st tid then do
+    modify (\s -> s {todoTasks = filter (\t -> t.taskId /= tid) (s.todoTasks)})
+    pure $ CommandResult ("delete task: " ++ show tid)
+  else
+    pure $ CommandResult ("task not found: " ++ show tid)
 runCommand (Done tid) = do
-  modify (\st -> st {todoTasks = map (\t -> if t.taskId == tid then t {taskDone = True} else t) (st.todoTasks)})
-  pure $ CommandResult ("done task: " ++ show tid)
+  st <- get
+  if existsTask st tid then do
+    modify (\s -> s {todoTasks = map (\t -> if t.taskId == tid then t {taskDone = True} else t) (s.todoTasks)})
+    pure $ CommandResult ("done task: " ++ show tid)
+  else
+    pure $ CommandResult ("task not found: " ++ show tid)
 runCommand Exit = pure Quit
