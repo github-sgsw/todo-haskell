@@ -23,7 +23,7 @@ loop st = do
   input <- getLine
   case checkCommand . parseCommand $ input of
     Left err -> do
-      putStrLn (formatParseError err)
+      putStrLn $ formatParseError err
       loop st
     Right cmd ->
       let (result, nextSt) = runState (runCommand cmd) st
@@ -40,4 +40,4 @@ main = do
   loaded <- loadTasks
   case loaded of
     Left _ -> putStrLn "jsonファイルの読み込みに失敗しました"
-    Right tasks -> loop (initialTodoState tasks)
+    Right tasks -> loop $ initialTodoState tasks
